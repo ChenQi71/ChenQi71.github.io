@@ -5,101 +5,197 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="G5看板">
 <title>G5 Pro 实时看板</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-html,body{margin:0;height:100%;background:#0f1115;overflow:hidden}
-#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0f1115;display:none}
-.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;padding:28px;color:#e8ecf1;text-align:center;
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.logo{width:64px;height:64px;opacity:.9}
-h1{font-size:16px;font-weight:600;margin:0}
-p{margin:0;font-size:12px;color:#8b95a5;line-height:1.8;max-width:320px}
-.btn{background:#1f2632;border:1px solid #2c3442;color:#e8ecf1;border-radius:10px;
-  padding:9px 16px;font-size:13px}
-.err{color:#ffb4b4}
-.spin{width:18px;height:18px;border:2px solid #2c3442;border-top-color:#3ddc84;border-radius:50%;
-  animation:sp .9s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f1115;color:#e8ecf1;overflow-x:hidden;
+  font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body{padding:14px 14px 26px;max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:#31d07a;box-shadow:0 0 8px #31d07a}
+.dot.off{background:#7d8899;box-shadow:none}
+.sub{color:#8a95a5;font-size:12px;margin:4px 0 12px}
+.alert{background:#3a2a06;border:1px solid #6b4d0b;color:#ffd77a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.alert div+div{margin-top:4px;opacity:.9}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.card{background:#161b23;border:1px solid #232b36;border-radius:14px;padding:12px 14px;min-width:0}
+.card h5{margin:0;font-size:12px;font-weight:500;color:#8a95a5}
+.big{font-size:34px;font-weight:700;line-height:1.15;margin-top:4px}
+.big small{font-size:13px;font-weight:500;color:#8a95a5;margin-left:3px}
+.tag{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11px;background:#14301f;color:#5ee08f;border:1px solid #1e5136}
+.tag.mid{background:#332a10;color:#f7c96b;border-color:#6b5320}
+.tag.bad{background:#3b1618;color:#ff8080;border-color:#6d2a2d}
+.rows{background:#161b23;border:1px solid #232b36;border-radius:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;font-size:13px;border-bottom:1px solid #1c222c}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:#8a95a5;flex:0 0 auto}
+.row span:last-child{text-align:right;min-width:0;word-break:break-word;font-variant-numeric:tabular-nums}
+.sec{background:#161b23;border:1px solid #232b36;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.sec h4{margin:0 0 8px;font-size:13px;font-weight:600;color:#cfd8e3}
+.sec p{margin:0;color:#7d8899;font-size:11.5px}
+svg{width:100%;height:58px;display:block}
+.foot{display:flex;gap:10px;margin-top:14px}
+.foot button{flex:1;background:#1b2534;color:#dbe4ef;border:1px solid #2a3a4f;border-radius:12px;padding:11px;font-size:13px;font-weight:600}
+.foot button.ghost{background:#12171f}
+.upt{text-align:center;color:#6f7887;font-size:11.5px;margin-top:14px}
+#overlay{position:fixed;inset:0;background:#0f1115;display:none;z-index:9}
+#frame{width:100%;height:100%;border:0;background:#0f1115}
+#x{position:fixed;right:12px;top:10px;z-index:10;background:#1b2534;color:#dbe4ef;border:1px solid #2a3a4f;border-radius:999px;width:34px;height:34px;font-size:16px;display:none}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2a2010;border:1px solid #6b4d0b;color:#ffd77a;padding:9px 14px;border-radius:10px;font-size:12.5px;display:none;z-index:11;max-width:88%}
+body.off .big,body.off .row span:last-child{color:#7d8899}
 </style>
 </head>
 <body>
-<iframe id="frame" allow="fullscreen"></iframe>
-<div class="wrap" id="wrap">
-  <img class="logo" src="icon.svg" alt="">
-  <div class="spin" id="spin"></div>
-  <h1 id="h1">正在找家里电脑…</h1>
-  <p id="p">电脑上要开着 外网App.bat，这个页面会自己拿到最新地址。</p>
-  <button class="btn" id="btnRe">重新连接</button>
-  <button class="btn" id="btnSet">改地址</button>
+<div class="top"><span class="dot" id="dot"></span><span id="title">G5 Pro 实时看板</span></div>
+<div class="sub" id="sub">正在读取云端数据…</div>
+<div class="alert" id="alert" style="display:none"></div>
+<div class="cards">
+  <div class="card"><h5>信号质量 SNR</h5><div class="big"><span id="snr">—</span><small>dB</small></div><span class="tag" id="snrTag">—</span></div>
+  <div class="card"><h5>网关时延</h5><div class="big"><span id="lat">—</span><small>ms</small></div><span class="tag" id="latTag">—</span></div>
 </div>
-
+<div class="rows">
+  <div class="row"><span>下载速率（单连接）</span><span id="s1">—</span></div>
+  <div class="row"><span>4 线程速率</span><span id="s4">—</span></div>
+  <div class="row"><span>外网时延</span><span id="wan">—</span></div>
+  <div class="row"><span>本机流量 今日</span><span id="tr">—</span></div>
+  <div class="row"><span>载波聚合</span><span id="ca">—</span></div>
+  <div class="row"><span>主载波</span><span id="band">—</span></div>
+  <div class="row"><span>RSRP / RSRQ</span><span id="rsrp">—</span></div>
+  <div class="row"><span>PCI</span><span id="pci">—</span></div>
+  <div class="row"><span>CPE 高温限速</span><span id="hot">—</span></div>
+  <div class="row"><span>CPE 可用内存</span><span id="mem">—</span></div>
+</div>
+<div class="sec">
+  <h4>周边小区</h4>
+  <p>CPE 只给 PCI 和频点，不给邻区强度</p>
+  <div class="rows" style="margin:8px 0 0;background:none;border:0" id="nb"></div>
+</div>
+<div class="sec"><h4>SNR 最近 1 小时（云端采样）</h4><svg id="sp1" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+<div class="sec"><h4>时延 最近 1 小时（云端采样）</h4><svg id="sp2" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+<div class="foot">
+  <button id="live">打开实时详情</button>
+  <button class="ghost" id="reload">刷新</button>
+</div>
+<div class="upt" id="upt">数据来自家里电脑，经云端同步</div>
+<div id="overlay"><iframe id="frame" allow="fullscreen"></iframe></div>
+<button id="x">✕</button>
+<div id="toast"></div>
 <script>
-const TOPIC = "g5pro-7k4m2x9q";
-const KEY = "g5_base_url";
-const el = id => document.getElementById(id);
-let base = localStorage.getItem(KEY) || "", resolvedAt = 0;
-
-function show(msg, detail, bad){
-  el("wrap").style.display = "flex";
-  el("frame").style.display = "none";
-  el("h1").textContent = msg;
-  el("h1").className = bad ? "err" : "";
-  el("p").textContent = detail || "";
-  el("spin").style.display = bad ? "none" : "block";
+var TP_URL = "https://ntfy.sh/g5pro-7k4m2x9q";
+var TP_DATA = "https://ntfy.sh/g5pro-7k4m2x9q-live";
+var CACHE_KEY = "g5s";
+var lastSnap = null;
+function $(id){ return document.getElementById(id); }
+function hhmm(sec){ var d = new Date(sec*1000); return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+function toast(t){ var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(function(){ el.style.display = "none"; }, 3200); }
+function poll(topic){
+  return fetch(topic + "/json?poll=1&since=all", {cache:"no-store"})
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      return t.split("\n").filter(function(x){ return x.trim(); })
+        .map(function(x){ try { return JSON.parse(x); } catch(e){ return null; } })
+        .filter(function(m){ return m && m.event === "message"; });
+    });
 }
-
-async function resolve(){
-  if (base && Date.now() - resolvedAt < 5 * 60 * 1000) return base;
-  const r = await fetch("https://ntfy.sh/" + TOPIC + "/json?poll=1&since=all", {cache: "no-store"});
-  const txt = await r.text();
-  let found = "";
-  for (const line of txt.split("\n")) {
-    if (!line.trim()) continue;
-    try {
-      const j = JSON.parse(line);
-      const m = (j.message || "").trim();
-      if (j.event === "message" && /^https:\/\/[0-9a-z-]+\.trycloudflare\.com/.test(m)) found = m;
-    } catch (e) {}
-  }
-  if (!found) throw new Error("no-url");
-  base = found; resolvedAt = Date.now();
-  localStorage.setItem(KEY, base);
-  return base;
+function grade(snr){
+  if (snr === null || snr === undefined) return ["—",""];
+  var v = Number(snr);
+  if (v >= 20) return ["极好",""];
+  if (v >= 13) return ["良好",""];
+  if (v >= 7) return ["一般","mid"];
+  return ["偏弱","bad"];
 }
-
-async function load(){
-  show("正在找家里电脑…", "电脑上要开着 外网App.bat，这个页面会自己拿到最新地址。");
-  try{
-    const b = await resolve();
-    el("frame").src = b + "/";
-    el("frame").onload = () => { el("wrap").style.display = "none"; el("frame").style.display = "block"; };
-    setTimeout(() => {
-      if (el("frame").style.display !== "block")
-        show("电脑没响应", "地址拿到了（" + b.replace(/^https:\/\//, "") + "），但页面没打开：确认电脑上的窗口还开着。", true);
-    }, 3500);
-  }catch(e){
-    show(e.message === "no-url" ? "没找到家里电脑" : "连接失败",
-         "先在电脑上双击 外网App.bat，它会把自己的地址发出来；然后点下面的重新连接。", true);
+function spark(id, key){
+  var pts = (lastSnap && lastSnap.h) || [];
+  var arr = pts.map(function(p){ return p[key]; }).filter(function(v){ return v !== null && v !== undefined; });
+  var svg = $(id);
+  if (arr.length < 2) { svg.innerHTML = ""; return; }
+  var lo = Math.min.apply(null, arr), hi = Math.max.apply(null, arr);
+  var pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad;
+  var n = arr.length, d = "";
+  for (var i = 0; i < n; i++){
+    var x = (i / (n - 1)) * 100;
+    var y = 100 - ((arr[i] - lo) / (hi - lo)) * 100;
+    d += (i ? " L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
   }
+  svg.innerHTML = '<path d="' + d + '" fill="none" stroke="' + (id === "sp1" ? "#31d07a" : "#4aa8ff") + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
 }
-
-el("btnRe").onclick = () => { localStorage.removeItem(KEY); base = ""; load(); };
-el("btnSet").onclick = () => {
-  const v = prompt("粘贴电脑窗口里的 https 地址：", base || "");
-  if (v && /^https?:\/\//.test(v.trim())){
-    base = v.trim().replace(/\/+$/, "");
-    localStorage.setItem(KEY, base); resolvedAt = Date.now(); load();
-  }
-};
-
-load();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+function render(s){
+  lastSnap = s;
+  $("snr").textContent = (s.s === null || s.s === undefined) ? "—" : Number(s.s).toFixed(1);
+  $("lat").textContent = (s.l === null || s.l === undefined) ? "—" : Math.round(s.l);
+  var g = grade(s.s);
+  $("snrTag").textContent = g[0]; $("snrTag").className = "tag " + g[1];
+  var lat = s.l;
+  if (lat === null || lat === undefined) { $("latTag").textContent = "—"; $("latTag").className = "tag"; }
+  else if (lat > 200) { $("latTag").textContent = "很差"; $("latTag").className = "tag bad"; }
+  else if (lat > 100) { $("latTag").textContent = "偏高"; $("latTag").className = "tag mid"; }
+  else { $("latTag").textContent = "正常"; $("latTag").className = "tag"; }
+  $("s1").textContent = s.s1 ? s.s1.toFixed(1) + " Mbps" : "—";
+  $("s4").textContent = s.s4 ? s.s4.toFixed(1) + " Mbps" : "—";
+  $("wan").textContent = (s.w || s.w === 0) ? s.w + " ms" : "—";
+  var tr = s.tr || [];
+  $("tr").textContent = (tr[0] === null || tr[0] === undefined) ? "—" : "↓" + tr[0] + " MB · ↑" + tr[1] + " MB" + (tr[2] ? " · " + tr[2] + " Mbps" : "");
+  $("ca").textContent = s.ca || "—";
+  $("band").textContent = s.b ? (s.b + (s.bw ? "  " + s.bw + "MHz" : "")) : "—";
+  $("rsrp").textContent = (s.rp === null || s.rp === undefined) ? "—" : s.rp + "dBm / " + (s.rq === null || s.rq === undefined ? "—" : s.rq + "dB");
+  $("pci").textContent = s.pci || "—";
+  $("hot").textContent = s.hot === 1 ? "是（限速中）" : (s.hot === 0 ? "否" : "—");
+  $("mem").textContent = s.mem ? s.mem + " MB" : "—";
+  var nb = s.nb || [];
+  $("nb").innerHTML = nb.length ? nb.map(function(x){
+    return '<div class="row"><span>' + String(x.b).toUpperCase() + " " + x.bw + "M" + (x.sv ? "（当前）" : "") + '</span><span>×' + x.n + '</span></div>';
+  }).join("") : '<div class="row"><span>暂无邻区数据</span><span>—</span></div>';
+  var al = s.al || [];
+  if (al.length){
+    $("alert").style.display = "block";
+    $("alert").innerHTML = al.slice(0,3).map(function(t){ return "<div>· " + t + "</div>"; }).join("");
+  } else { $("alert").style.display = "none"; }
+  spark("sp1", 1); spark("sp2", 2);
+  var age = Date.now()/1000 - s.t;
+  var off = age > 300;
+  document.body.className = off ? "off" : "";
+  $("dot").className = "dot" + (off ? " off" : "");
+  $("title").textContent = off ? "G5 Pro 实时看板（电脑离线）" : "G5 Pro 实时看板";
+  $("sub").textContent = (off ? "最后一份云端数据 " : "实时 · 上次同步 ") + hhmm(s.t) + (off ? "（电脑关机或断网，显示的是那时的状态）" : "");
+  $("upt").textContent = off ? "电脑不在线 · 已过去 " + Math.round(age/60) + " 分钟 · 开机后自动恢复" : "云端快照 · 每 90 秒同步 · 样本 " + (s.n || 0);
+}
+function loadSnap(){
+  try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (c) render(c); } catch(e){}
+  poll(TP_DATA).then(function(ms){
+    if (!ms.length) { if (!lastSnap) $("sub").textContent = "还没有云端数据（先在电脑上启动看板）"; return; }
+    var body = null;
+    for (var i = ms.length - 1; i >= 0; i--){ try { body = JSON.parse(ms[i].message); break; } catch(e){} }
+    if (body){ render(body); localStorage.setItem(CACHE_KEY, JSON.stringify(body)); }
+  }).catch(function(){ $("sub").textContent = lastSnap ? "云端读取失败，显示上次缓存" : "云端读取失败"; });
+}
+function openLive(){
+  toast("正在找家里电脑…");
+  poll(TP_URL).then(function(ms){
+    var url = null;
+    for (var i = ms.length - 1; i >= 0; i--){
+      var m = String(ms[i].message || "").trim();
+      if (/^https:\/\/[0-9a-z-]+\.trycloudflare\.com\/?$/.test(m)) { url = m.replace(/\/$/, ""); break; }
+    }
+    if (!url){ toast("电脑没响应：先双击 外网App.bat"); return; }
+    $("overlay").style.display = "block"; $("x").style.display = "block";
+    $("frame").src = url + "/";
+  }).catch(function(){ toast("读不到地址，稍后再试"); });
+}
+function closeLive(){
+  $("overlay").style.display = "none"; $("x").style.display = "none";
+  $("frame").src = "about:blank";
+  loadSnap();
+}
+$("live").onclick = openLive;
+$("reload").onclick = loadSnap;
+$("x").onclick = closeLive;
+loadSnap();
+setInterval(loadSnap, 30000);
 </script>
 </body>
 </html>
