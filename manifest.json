@@ -1,16 +1,27 @@
 {
-  "name": "G5 Pro 实时看板",
-  "short_name": "G5看板",
-  "description": "中兴 G5 Pro 5G CPE 实时看板：SNR、时延、速率、载波聚合、周边小区、流量与告警",
-  "lang": "zh-CN",
-  "dir": "ltr",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
-  "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
-  ]
+ "name": "G5 Pro 实时看板",
+ "short_name": "G5看板",
+ "description": "中兴 G5 Pro 5G CPE 实时看板：SNR、时延、速率、载波聚合、周边小区、流量与告警",
+ "lang": "zh-CN",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f1115",
+ "theme_color": "#0f1115",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAAAwFBMVEUSHCUAAAAjMEAZJTEhLT0jMD8jL0AjL0AiJUMjL0AiLj4jLkAiLkAOKDUjLz8AAEgjMEAkLz8gMEEiLz0jLD0jMEAjMEAjL0AiMEAiLUATMTgjMD8jMD8kMD8kMT0iMEEjLz8jMEAiMD4kMD8cHDkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD071fZAAAAQHRSTlP/AP7//urwzw2oTGtLC8wDqIsPLxvLkY1RJxOtjNUVNbNlJVUJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAuRuuBgAAAo1JREFUeNrt2wdywkAMBVBhrwsu2PRQEkpy/zOGSSAxYINbbP3M1wn+W0nLMgMyaL3egqFrdVbSbng/WI6sTqtNgB9tHKvrag/wkhalN/ZPSfvVSvgkSPOCmz/K3DZgEjq5py6dVPPJX7i9hW8BMB3ep5dOq1H8aN5z+kaAOHztPX0TQOQoSF8fcJxfx5feqt70jLPx7R7j1wMcXA2zUxuw83TMTk1AvDCa4lcGBJalK381QLJVdvwVATNPXfxKgBeF8SsA/K2Si78mYOVpPP7ygMBRmr8kYPk7PiKAgFTr8ZcDJHvF+UsAPvZqx6cUIB4pPv4SgJny/M8As8s3LyOCCJg6msf/OWCtP/9DwMTTn/8RwB8B5H8ASIYI+R8AMPIXA7YY+QsBB5D8RYB3o/zz6wkgsFDy5wN8mPMvAIxw8ucCxrrfn08BUwNyARUAJi5S/hzABmgB8gAh0gLkAI5YA3QHiD2w/FJwgwooYOZiLcAdYIg2QDeAHV7+a4AHDggB82cBE7gb6AawRGxABrAyiA2Q2w02NiogghygDCCFHKBfwAq0AXL9iMBrwAWwRm3ABbBAbcAZEBvUBkj2FWRgAYkD2wDJ/pQJFzDHzf8FmFrggCXsHXoGGOAGCPA79AcwRp6gE2DtIjfgBHjH/RT+BqTQDZCB74IDIugVPgEW2A2QwSs44O38t1zYCsFXQDbgEyTW/wAIOMCgA2wCCGgEQF4BQW8AAQQQgP2Q+AIYAnoG2AQQQAABBBCADBACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCLivTzPMHUlye66fAAAAAElFTkSuQmCC",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
 }
