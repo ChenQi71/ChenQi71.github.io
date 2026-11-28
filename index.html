@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="G5看板">
+<title>G5 Pro 实时看板</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+html,body{margin:0;height:100%;background:#0f1115;overflow:hidden}
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0f1115;display:none}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:28px;color:#e8ecf1;text-align:center;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.logo{width:64px;height:64px;opacity:.9}
+h1{font-size:16px;font-weight:600;margin:0}
+p{margin:0;font-size:12px;color:#8b95a5;line-height:1.8;max-width:320px}
+.btn{background:#1f2632;border:1px solid #2c3442;color:#e8ecf1;border-radius:10px;
+  padding:9px 16px;font-size:13px}
+.err{color:#ffb4b4}
+.spin{width:18px;height:18px;border:2px solid #2c3442;border-top-color:#3ddc84;border-radius:50%;
+  animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<iframe id="frame" allow="fullscreen"></iframe>
+<div class="wrap" id="wrap">
+  <img class="logo" src="icon.svg" alt="">
+  <div class="spin" id="spin"></div>
+  <h1 id="h1">正在找家里电脑…</h1>
+  <p id="p">电脑上要开着 外网App.bat，这个页面会自己拿到最新地址。</p>
+  <button class="btn" id="btnRe">重新连接</button>
+  <button class="btn" id="btnSet">改地址</button>
+</div>
+
+<script>
+const TOPIC = "g5pro-7k4m2x9q";
+const KEY = "g5_base_url";
+const el = id => document.getElementById(id);
+let base = localStorage.getItem(KEY) || "", resolvedAt = 0;
+
+function show(msg, detail, bad){
+  el("wrap").style.display = "flex";
+  el("frame").style.display = "none";
+  el("h1").textContent = msg;
+  el("h1").className = bad ? "err" : "";
+  el("p").textContent = detail || "";
+  el("spin").style.display = bad ? "none" : "block";
+}
+
+async function resolve(){
+  if (base && Date.now() - resolvedAt < 5 * 60 * 1000) return base;
+  const r = await fetch("https://ntfy.sh/" + TOPIC + "/json?poll=1&since=all", {cache: "no-store"});
+  const txt = await r.text();
+  let found = "";
+  for (const line of txt.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const j = JSON.parse(line);
+      const m = (j.message || "").trim();
+      if (j.event === "message" && /^https:\/\/[0-9a-z-]+\.trycloudflare\.com/.test(m)) found = m;
+    } catch (e) {}
+  }
+  if (!found) throw new Error("no-url");
+  base = found; resolvedAt = Date.now();
+  localStorage.setItem(KEY, base);
+  return base;
+}
+
+async function load(){
+  show("正在找家里电脑…", "电脑上要开着 外网App.bat，这个页面会自己拿到最新地址。");
+  try{
+    const b = await resolve();
+    el("frame").src = b + "/";
+    el("frame").onload = () => { el("wrap").style.display = "none"; el("frame").style.display = "block"; };
+    setTimeout(() => {
+      if (el("frame").style.display !== "block")
+        show("电脑没响应", "地址拿到了（" + b.replace(/^https:\/\//, "") + "），但页面没打开：确认电脑上的窗口还开着。", true);
+    }, 3500);
+  }catch(e){
+    show(e.message === "no-url" ? "没找到家里电脑" : "连接失败",
+         "先在电脑上双击 外网App.bat，它会把自己的地址发出来；然后点下面的重新连接。", true);
+  }
+}
+
+el("btnRe").onclick = () => { localStorage.removeItem(KEY); base = ""; load(); };
+el("btnSet").onclick = () => {
+  const v = prompt("粘贴电脑窗口里的 https 地址：", base || "");
+  if (v && /^https?:\/\//.test(v.trim())){
+    base = v.trim().replace(/\/+$/, "");
+    localStorage.setItem(KEY, base); resolvedAt = Date.now(); load();
+  }
+};
+
+load();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
